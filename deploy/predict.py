@@ -30,7 +30,15 @@ def load_model(artifact_dir: str | Path, device: str = "cpu"):
     cfg = json.loads((art / "config.json").read_text())
     tokenizer = AutoTokenizer.from_pretrained(art / "tokenizer")
     model = build_model(cfg).to(device)
-    state = torch.load(art / "model.pt", map_location=device, weights_only=True)
+    weights = art / "model.pt"
+    if not weights.exists():
+        weights = art / "model_fp16.pt"
+    if not weights.exists():
+        raise FileNotFoundError(
+            f"tidak ada model.pt atau model_fp16.pt di {art}"
+        )
+    state = torch.load(weights, map_location=device, weights_only=True)
+    state = {k: (v.float() if torch.is_floating_point(v) else v) for k, v in state.items()}
     model.load_state_dict(state)
     model.eval()
     return model, tokenizer, cfg
