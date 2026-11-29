@@ -60,3 +60,9 @@ experiments/v1/pemenang_smoke.json
 
 data/arsip/
 data/audit_exports/
+
+# Artefak model dan eksperimen unimodal
+artifacts/
+experiments/ledger_unimodal_smoke.csv
+experiments/HASIL_UNIMODAL_smoke.md
+experiments/figures/*_smoke.png
