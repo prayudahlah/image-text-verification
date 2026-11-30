@@ -120,6 +120,19 @@ print("ledger     :", LEDGER.relative_to(ROOT))
 print("smoke      :", SMOKE)
 print("fusion only:", FUSION_ONLY or "-")
 
+# %%
+import io
+
+from IPython.display import Image as IPImage, display
+
+from experiments.lib.plots import barh, band_bar, confusion, curves, heatmap, per_class
+
+
+def show_fig(fig, width=820):
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    display(IPImage(data=buf.getvalue(), width=width))
 # %% [markdown]
 # ## 2. Dataset dan EDA
 #
@@ -190,6 +203,8 @@ def stratum(caption: str) -> str:
 df["stratum"] = df["caption"].map(stratum)
 display(df.groupby(["label", "stratum"]).size().unstack(fill_value=0))
 
+# %%
+display(IPImage(filename=str(FIG / "02_distribusi.png"), width=820))
 # %% [markdown]
 # ## 3. Preprocessing
 #
@@ -252,6 +267,8 @@ fig.tight_layout()
 fig.savefig(FIG / "03_contoh_input.png", dpi=160)
 plt.close(fig)
 
+# %%
+display(IPImage(filename=str(FIG / "03_contoh_input.png"), width=720))
 # %% [markdown]
 # ## 4. Pembagian data dan validasi
 #
@@ -701,6 +718,19 @@ if RUN_BASELINE:
 else:
     print("RUN_BASELINE mati")
 
+# %%
+led5 = pd.DataFrame(read_ledger(LEDGER))
+for c in ["f1_macro", "f1_true", "f1_ooc", "f1_mc"]:
+    led5[c] = pd.to_numeric(led5[c], errors="coerce")
+base = led5[led5.kode.isin(["B0", "A1", "A2"])].drop_duplicates("run_id").copy()
+base["label"] = base.apply(
+    lambda r: "B0 mayoritas" if r.kode == "B0" else (f"A1 {r.teks}" if r.kode == "A1" else f"A2 {r.gambar}"),
+    axis=1,
+)
+fig = barh(base.label, base.f1_macro, "Ablasi modalitas", color="#b5654a")
+show_fig(fig)
+fig = per_class(base, list(base.label), "F1 per kelas: baseline dan ablasi")
+show_fig(fig)
 # %% [markdown]
 # ## 6. Perbandingan strategi fusion
 #
@@ -744,6 +774,16 @@ if RUN_FUSION:
 else:
     print("RUN_FUSION mati")
 
+# %%
+led6 = pd.DataFrame(read_ledger(LEDGER))
+led6["f1_macro"] = pd.to_numeric(led6["f1_macro"], errors="coerce")
+fus6 = led6[led6.kode.isin([f"F{i}" for i in range(6)])].drop_duplicates("kode").sort_values("kode")
+labels6 = [f"{r.kode} {r.fusion}" for _, r in fus6.iterrows()]
+fig = barh(labels6, fus6.f1_macro, "Strategi fusion", color="#3b6ea5")
+show_fig(fig)
+pw6 = [pairwise_acc(r, PAIRS) for r in fus6.run_id]
+fig = barh(labels6, pw6, "Pairwise true lawan MC", xlabel="pairwise", xmax=1.0, color="#b5654a")
+show_fig(fig)
 # %% [markdown]
 # ## 7. Analisis fusion dan keputusan
 #
@@ -912,6 +952,16 @@ if len(grid):
 else:
     print("belum ada hasil grid M1..M4")
 
+# %%
+led8 = pd.DataFrame(read_ledger(LEDGER))
+led8["f1_macro"] = pd.to_numeric(led8["f1_macro"], errors="coerce")
+grid8 = led8[led8.kode.isin(["M1", "M2", "M3", "M4"])].drop_duplicates("kode").sort_values("kode")
+labels8 = [f"{r.kode} {r.teks}+{r.gambar}" for _, r in grid8.iterrows()]
+fig = barh(labels8, grid8.f1_macro, "Grid encoder dengan fusion pemenang")
+show_fig(fig)
+pw8 = [pairwise_acc(r, PAIRS) for r in grid8.run_id]
+fig = barh(labels8, pw8, "Pairwise grid encoder", xlabel="pairwise", xmax=1.0, color="#b5654a")
+show_fig(fig)
 # %% [markdown]
 # ## 9. Faktor hyperparameter
 #
@@ -982,6 +1032,18 @@ else:
     FINAL_LR = float(P["lr"])
     FINAL_DO = float(P["dropout"])
     print("belum ada hasil tuning, pakai default pemenang:", FINAL_LR, FINAL_DO)
+# %%
+led9 = pd.DataFrame(read_ledger(LEDGER))
+for c in ["f1_macro", "lr", "dropout"]:
+    led9[c] = pd.to_numeric(led9[c], errors="coerce")
+tun9 = led9[led9.kode.str.match(r"^T\d+$")]
+pivot9 = tun9.pivot_table(index="lr", columns="dropout", values="f1_macro", aggfunc="mean")
+fig = heatmap(pivot9, "Tuning multimodal: lr kali dropout")
+show_fig(fig)
+d9 = tun9.sort_values("f1_macro")
+labels9 = [f"{r.kode} lr={r.lr:g} do={r.dropout:g}" for _, r in d9.iterrows()]
+fig = barh(labels9, d9.f1_macro, "Tuning multimodal")
+show_fig(fig)
 # %% [markdown]
 # ## 10. Final 5-fold OOF
 #
@@ -1089,6 +1151,12 @@ if len(oof_led):
 else:
     EPOCHS_FINAL = int(P["epoch_best"])
     print("belum ada hasil OOF, fallback EPOCHS_FINAL =", EPOCHS_FINAL)
+# %%
+led10 = pd.DataFrame(read_ledger(LEDGER))
+led10["f1_macro"] = pd.to_numeric(led10["f1_macro"], errors="coerce")
+oof10 = led10[led10.kode.str.match(r"^O\d+$")].sort_values("kode")
+fig = band_bar(list(oof10.kode), oof10.f1_macro, "Stabilitas 5-fold OOF", ylim=(0.6, 0.78))
+show_fig(fig)
 # %% [markdown]
 # ## 11. Model final dan uji 700
 #
@@ -1224,6 +1292,12 @@ if len(z_rows):
         "std": z_rows[["acc", "bal_acc", "f1_macro", "f1_true", "f1_ooc", "f1_mc", "pairwise"]].std(ddof=1).round(4),
     })
     display(stats_z)
+# %%
+led11 = pd.DataFrame(read_ledger(LEDGER))
+led11["f1_macro"] = pd.to_numeric(led11["f1_macro"], errors="coerce")
+z11 = led11[led11.kode.isin(["Z1", "Z2", "Z3"])].sort_values("kode")
+fig = band_bar(list(z11.kode), z11.f1_macro, "Tiga seed model final di test 700", ylim=(0.66, 0.76))
+show_fig(fig)
 # %% [markdown]
 # ## 12. Analisis error dan ringkasan
 #
@@ -1292,6 +1366,10 @@ if audit_path.exists():
         "Sebagian item miscaptioned mengubah entitas non-visual sehingga f1_mc perlu dibaca bersama batasan ini."
     )
 
+# %%
+cm12 = json.loads((EXPERIMENTS / "confusion_test.json").read_text())
+fig = confusion(cm12["matrix"], cm12["labels"], "Confusion matrix ensemble di test 700")
+show_fig(fig)
 # %% [markdown]
 # ## 13. Tuning unimodal (tambahan)
 #
@@ -1367,3 +1445,24 @@ else:
     fig.savefig(FIG / ("29_unimodal_notebook_smoke.png" if SMOKE else "29_unimodal_notebook.png"), dpi=160)
     plt.close(fig)
 
+# %%
+uni13 = pd.read_csv(EXPERIMENTS / "ledger_unimodal.csv")
+for c in ["f1_macro", "lr", "dropout"]:
+    uni13[c] = pd.to_numeric(uni13[c], errors="coerce")
+for kode, judul in [("U", "Tuning A1 IndoBERT"), ("V", "Tuning A2 CLIP")]:
+    sub = uni13[uni13.kode.str.match(rf"^{kode}\d+$")].sort_values("f1_macro")
+    labels = [f"{r.kode} lr={r.lr:g} do={r.dropout:g}" for _, r in sub.iterrows()]
+    fig = barh(labels, sub.f1_macro, judul)
+    show_fig(fig)
+fin13 = uni13[uni13.kode.str.match(r"^[WX]\d+$")].copy()
+fin13["modal"] = fin13.kode.str[0].map({"W": "teks", "X": "gambar"})
+banding = pd.DataFrame({
+    "model": ["A1 teks", "A2 gambar", "fusion"],
+    "f1_macro": [
+        fin13[fin13.modal == "teks"].f1_macro.mean(),
+        fin13[fin13.modal == "gambar"].f1_macro.mean(),
+        led11[led11.kode.isin(["Z1", "Z2", "Z3"])].f1_macro.mean(),
+    ],
+})
+fig = barh(banding.model, banding.f1_macro, "Unimodal yang di-tuning lawan fusion", color="#3b6ea5")
+show_fig(fig)
