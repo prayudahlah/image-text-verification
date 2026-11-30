@@ -110,13 +110,47 @@ class CrossAttentionModel(nn.Module):
         return self.head(torch.cat([t_pool, i_pool], dim=-1))
 
 
-def build_model(cfg: dict) -> CrossAttentionModel:
+class TextOnly(nn.Module):
+    def __init__(self, teks: str, dropout: float = 0.1, d: int = 256) -> None:
+        super().__init__()
+        self.text = TextEncoder(teks)
+        self.head = nn.Sequential(
+            nn.Linear(self.text.dim, d), nn.GELU(), nn.Dropout(dropout), nn.Linear(d, 3)
+        )
+
+    def forward(self, batch):
+        t = self.text(batch["input_ids"], batch["attention_mask"])
+        return self.head(t[:, 0])
+
+
+class ImageOnly(nn.Module):
+    def __init__(self, gambar: str, dropout: float = 0.1, d: int = 256) -> None:
+        super().__init__()
+        self.image = ImageEncoder(gambar)
+        self.head = nn.Sequential(
+            nn.Linear(self.image.dim, d), nn.GELU(), nn.Dropout(dropout), nn.Linear(d, 3)
+        )
+
+    def forward(self, batch):
+        i = self.image(batch["pixel_values"])
+        return self.head(i[:, 0])
+
+
+def build_model(cfg: dict) -> nn.Module:
+    teks = cfg.get("teks")
+    gambar = cfg.get("gambar")
+    dropout = cfg.get("dropout", 0.1)
+    d = cfg.get("d", 256)
+    if teks and not gambar:
+        return TextOnly(teks, dropout=dropout, d=d)
+    if gambar and not teks:
+        return ImageOnly(gambar, dropout=dropout, d=d)
     return CrossAttentionModel(
-        cfg["teks"],
-        cfg["gambar"],
-        dropout=cfg.get("dropout", 0.1),
+        teks,
+        gambar,
+        dropout=dropout,
         heads=cfg.get("heads", 4),
         layers=cfg.get("layers", 1),
-        bidirectional=False,
-        d=cfg.get("d", 256),
+        bidirectional=bool(cfg.get("bidirectional", False)),
+        d=d,
     )

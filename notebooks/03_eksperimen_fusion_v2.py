@@ -1291,3 +1291,79 @@ if audit_path.exists():
         f"{len(audit['tidak_cocok'])} tidak cocok, {len(audit['tidak_jelas'])} ragu dari {audit['item']} item). "
         "Sebagian item miscaptioned mengubah entitas non-visual sehingga f1_mc perlu dibaca bersama batasan ini."
     )
+
+# %% [markdown]
+# ## 13. Tuning unimodal (tambahan)
+#
+# **Tujuan** menyetarakan perbandingan dengan memberi baseline unimodal protokol tuning
+# yang sama seperti multimodal. Ini menjawab masukan dosen bahwa perbandingan sebelumnya
+# belum apple-to-apple karena hanya model multimodal yang di-tuning.
+#
+# **Input** `experiments/ledger_unimodal.csv`, dihasilkan oleh
+# `experiments/tune_unimodal.py`.
+#
+# **Output** tabel tuning A1 dan A2, hasil final tiga seed di test 700, dan perbandingan
+# dengan fusion.
+#
+# **Keputusan** grid dan protokol sama dengan multimodal. A1 memakai OOF lima fold, A2
+# cukup tiga seed di test karena performanya dekat acak. Angka di bab 1 sampai 12 tidak
+# diubah.
+
+# %%
+UNI = EXPERIMENTS / ("ledger_unimodal_smoke.csv" if SMOKE else "ledger_unimodal.csv")
+if not UNI.exists():
+    print("belum ada ledger unimodal. Jalankan: python -m experiments.tune_unimodal")
+else:
+    u = pd.read_csv(UNI)
+    for col in ["acc", "bal_acc", "f1_macro", "f1_true", "f1_ooc", "f1_mc", "lr", "dropout", "epoch_best"]:
+        u[col] = pd.to_numeric(u[col], errors="coerce")
+
+    print("Tuning A1 IndoBERT (teks saja)")
+    display(
+        u[u.kode.str.match(r"^U\d+$")][["kode", "lr", "dropout", "f1_macro", "f1_mc", "epoch_best"]]
+        .sort_values("f1_macro", ascending=False)
+        .reset_index(drop=True)
+    )
+    print("Tuning A2 CLIP (gambar saja)")
+    display(
+        u[u.kode.str.match(r"^V\d+$")][["kode", "lr", "dropout", "f1_macro", "f1_mc", "epoch_best"]]
+        .sort_values("f1_macro", ascending=False)
+        .reset_index(drop=True)
+    )
+
+    oof = u[u.kode.str.match(r"^P\d+$")]
+    if len(oof):
+        print(f"OOF A1: {oof.f1_macro.mean():.4f} ± {oof.f1_macro.std(ddof=1):.4f}")
+
+    fin = u[u.kode.str.match(r"^[WX]\d+$")].copy()
+    fin["modal"] = fin.kode.str[0].map({"W": "teks", "X": "gambar"})
+    display(fin[["kode", "modal", "seed", "acc", "bal_acc", "f1_macro", "f1_mc"]])
+    ringkas_uni = fin.groupby("modal")[["f1_macro", "acc", "bal_acc"]].agg(["mean", "std"]).round(4)
+    display(ringkas_uni)
+
+    main = pd.read_csv(LEDGER)
+    main["f1_macro"] = pd.to_numeric(main.f1_macro, errors="coerce")
+    z = main[main.kode.isin(["Z1", "Z2", "Z3"])]
+    banding = pd.DataFrame(
+        {
+            "model": ["A1 teks", "A2 gambar", "fusion"],
+            "f1_macro": [
+                fin[fin.modal == "teks"].f1_macro.mean(),
+                fin[fin.modal == "gambar"].f1_macro.mean(),
+                z.f1_macro.mean(),
+            ],
+        }
+    ).round(4)
+    display(banding)
+
+    fig, ax = plt.subplots(figsize=(5.4, 3.2))
+    ax.bar(banding.model, banding.f1_macro, color=["#b5654a", "#4a8c6f", "#3b6ea5"])
+    for x, v in enumerate(banding.f1_macro):
+        ax.text(x, v + 0.006, f"{v:.3f}", ha="center", fontsize=8)
+    ax.set_ylim(0, 0.8)
+    ax.set_ylabel("macro-F1 di test 700")
+    ax.set_title("Unimodal yang di-tuning lawan fusion")
+    fig.tight_layout()
+    fig.savefig(FIG / ("29_unimodal_notebook_smoke.png" if SMOKE else "29_unimodal_notebook.png"), dpi=160)
+    plt.close(fig)
+
