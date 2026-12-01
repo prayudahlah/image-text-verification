@@ -60,3 +60,6 @@ experiments/v1/pemenang_smoke.json
 
 data/arsip/
 data/audit_exports/
+
+# Frontend
+node_modules/
