@@ -5,15 +5,36 @@ caption, sistem menentukan apakah keduanya cocok (`true`), caption-nya salah
 menggambarkan gambar (`miscaptioned`), atau gambar berasal dari konteks lain
 (`out-of-context`).
 
-## Struktur
+## Struktur Repositori
 
-```
+```text
 .
-├── data_collection/
-│   └── 01_pipeline_dataset.ipynb   pengumpulan dan penyusunan dataset
-├── data/                            pasangan gambar dan teks (hasil pipeline)
-├── notebooks/                       satu notebook untuk pemodelan
-└── reports/                         gambar dan tabel untuk laporan
+├── data/                        # Dataset hasil pipeline (01_urls.json .. 07_pairs.jsonl)
+├── notebooks/                   # Notebook berurutan sesuai alur kerja
+│   ├── 01_data_pipeline.ipynb   # Pengumpulan, pembersihan, dan pembagian dataset
+│   ├── 02_fusion_experiment_v1.{py,ipynb}  # Pilot eksperimen fusion v1
+│   ├── 03_fusion_experiment_v2.{py,ipynb}  # Eksperimen fusion utama v2
+│   └── 04_audit_analysis.ipynb  # Analisis audit kualitas label manusia
+├── src/                         # Kode Python modular & skrip otomatisasi
+│   ├── lib/                     # Modul inti (data, images, metrics, models, plots, run)
+│   └── scripts/                 # Runner notebook, tuning unimodal, artefak, & pembuat grafik
+├── results/                     # Log metrik & keluaran eksperimen (CSV/JSON)
+│   ├── main/                    # Ledger utama, kurva, pemenang, confusion matrix, manifest arsip
+│   ├── unimodal/                # Ledger tuning unimodal
+│   ├── audit/                   # Item, jawaban, dan ringkasan audit manusia
+│   └── archive_v1/              # Arsip ledger & pemenang pilot v1
+├── reports/                     # Materi laporan & seluruh visualisasi
+│   ├── docs/                    # Ringkasan hasil (main_results, unimodal_results, handoff, dll.)
+│   └── figures/                 # Semua grafik dalam satu tempat
+│       ├── diagrams/            # Diagram alur dataset & pemodelan
+│       ├── experiments/         # Grafik hasil eksperimen utama & unimodal
+│       ├── audit/               # Grafik analisis audit manusia
+│       └── archive_v1/          # Grafik arsip pilot v1
+└── deployment/                  # Aplikasi web full-stack VeritasID
+    ├── model/                   # Artefak, tokenizer, dan skrip inferensi model final
+    ├── backend/                 # FastAPI server & scraper berita (Kompas & Tempo)
+    ├── frontend/                # Antarmuka React + TypeScript + Tailwind CSS
+    └── start.ps1                # Skrip menjalankan backend & frontend sekaligus
 ```
 
 ## Dataset
@@ -39,46 +60,57 @@ out-of-context dibentuk di dalam fold, sehingga tidak ada gambar atau caption ya
 menyeberang antara latih dan uji. Set uji berisi 700 pasangan dari 278 artikel, sisanya
 dibagi lima fold.
 
-## Menjalankan
+## Menjalankan Pipeline Dataset
 
 ```bash
 pip install -r requirements.txt
 cp .env.example .env        # isi OPENCODE_API_KEY
-jupyter lab data_collection/01_pipeline_dataset.ipynb
+jupyter lab notebooks/01_data_pipeline.ipynb
 ```
 
 Notebook memanggil model hanya untuk artikel yang belum punya respons di
 `data/05_mc_raw.jsonl`. Karena berkas itu ikut di repo, menjalankan ulang notebook tidak
 memerlukan kunci API dan menghasilkan dataset yang sama.
 
-Notebook pipeline memakai parameter `LIMIT` di sel kedua. Nilai 50 untuk uji cepat,
-3900 untuk menjalankan penuh. Semua keluaran ditulis ke `data/`.
+## Eksperimen Fusion
 
-Daftar URL dibekukan di `data/01_urls.json`. Selama berkas itu ada dan `LIMIT` tidak
-diubah, dua kali jalan penuh menghasilkan berkas yang identik; sidik jari `sha256`
-dicetak di sel terakhir. Setel `RECOLLECT = True` hanya kalau ingin memperbarui korpus.
-
-## Eksperimen fusion
-
-Notebook pemodelan ada di `notebooks/03_eksperimen_fusion_v2.py`, format jupytext.
+Notebook pemodelan ada di `notebooks/03_fusion_experiment_v2.py` (format jupytext).
 Sumbernya di-commit sebagai `.py`, lalu dibangun dan dieksekusi menjadi `.ipynb` oleh
-runner. Versi pertama ada di `notebooks/02_eksperimen_fusion_v1.py` dan arsipnya di
-`experiments/v1/`, dipakai sebagai pilot pemilihan protokol.
+runner. Versi pertama ada di `notebooks/02_fusion_experiment_v1.py` dan arsipnya di
+`results/archive_v1/`, dipakai sebagai pilot pemilihan protokol.
 
 ```bash
 uv venv --python 3.12 .venv-train
 uv pip install --python .venv-train/bin/python -r requirements-train.txt
 .venv-train/bin/python -m ipykernel install --user --name image-text-fusion
 
-SMOKE=1 .venv-train/bin/python experiments/run_notebook.py
-.venv-train/bin/python experiments/run_notebook.py
+SMOKE=1 .venv-train/bin/python src/scripts/run_notebook.py
+.venv-train/bin/python src/scripts/run_notebook.py
 ```
 
 Tahap dijalankan lewat variabel lingkungan `RUN_BASELINE`, `RUN_GRID`, `RUN_FUSION`,
-`RUN_TUNING`, `RUN_OOF`, dan `RUN_FINAL`. Run yang sudah ada di `experiments/ledger.csv`
-dilewati, kecuali `FORCE=1`. Rincian serah terima ada di `experiments/HANDOFF.md`.
+`RUN_TUNING`, `RUN_OOF`, dan `RUN_FINAL`. Run yang sudah ada di `results/main/ledger.csv`
+dilewati, kecuali `FORCE=1`. Rincian serah terima ada di `reports/docs/handoff.md`.
 
-## Lisensi dan sumber data
+Skrip pendukung lain dijalankan sebagai modul dari root repo, misalnya:
+
+```bash
+.venv-train/bin/python -m src.scripts.build_cache
+.venv-train/bin/python -m src.scripts.tune_unimodal
+.venv-train/bin/python -m src.scripts.make_figures
+.venv-train/bin/python -m src.scripts.build_artifact
+```
+
+## Deployment Aplikasi Web (VeritasID)
+
+Aplikasi web lengkap (FastAPI + React) ada di folder `deployment/`. Lihat panduan lengkap di
+`deployment/README.md`, atau jalankan langsung lewat PowerShell:
+
+```powershell
+.\deployment\start.ps1
+```
+
+## Lisensi dan Sumber Data
 
 Korpus diambil dari portal berita publik untuk keperluan penelitian. Teks dan gambar
 tetap milik penerbit asal dan tidak didistribusikan ulang di repositori ini; yang
