@@ -22,7 +22,8 @@ Evaluasi dilakukan pada set uji terpisah sebanyak **700 pasangan dari 278 artike
 | **Ensemble 3-Seed Multimodal** | Gabungan 3 seed di test 700 | **0,7376** | **0,8542** |
 | **Artefak Deployment (1 Seed)** | IndoBERT + CLIP, x-attn 1 arah, 7 epoch, seed 727 | **0,7300** (Acc 0,7257) | **0,8403** |
 
-Laporan lengkap angka, ablasi, tuning, dan audit manusia tersedia di:
+Laporan lengkap angka, ablasi, tuning, audit manusia, dan peta isi repo tersedia di:
+* [`reports/docs/repo_structure.md`](reports/docs/repo_structure.md) *(penjelasan lengkap setiap folder & per file)*
 * [`reports/docs/main_results.md`](reports/docs/main_results.md)
 * [`reports/docs/unimodal_results.md`](reports/docs/unimodal_results.md)
 * [`reports/docs/entity_check.md`](reports/docs/entity_check.md)
@@ -49,7 +50,7 @@ image-text-verification/
 │   ├── audit/                               # Data item, jawaban, dan ringkasan audit manusia
 │   └── archive_v1/                          # Arsip ledger & pemenang pilot v1
 ├── reports/                                 # Materi laporan & seluruh visualisasi dalam satu tempat
-│   ├── docs/                                # Catatan hasil (main_results, unimodal_results, handoff, dll.)
+│   ├── docs/                                # Peta repo (`repo_structure.md`) & catatan hasil (`main_results`, `unimodal_results`, dll.)
 │   └── figures/                             # Seluruh gambar/grafik terkelompok & berurutan (01–05)
 │       ├── 01_diagrams/                     # Diagram alur penelitian & pipeline dataset (.png, .svg)
 │       ├── 02_eda/                          # Distribusi label & sampel pasangan input
