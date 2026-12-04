@@ -2,6 +2,8 @@
 
 Aplikasi *full-stack* untuk men-*scrape* berita berbahasa Indonesia beserta tanggal terbitnya dan memeriksa keselarasan gambar utama dengan caption menggunakan artefak model di `deployment/model/` (**IndoBERT + CLIP ViT-B/16 Cross-Attention**).
 
+> Untuk panduan lengkap instalasi, daftar requirements, penyiapan bobot `.pt`, mode produksi, endpoint API, dan troubleshooting, lihat **[`how_to_deploy.md`](how_to_deploy.md)**.
+
 ## Struktur
 
 ```
