@@ -66,3 +66,7 @@ artifacts/
 experiments/ledger_unimodal_smoke.csv
 experiments/HASIL_UNIMODAL_smoke.md
 experiments/figures/*_smoke.png
+
+# Frontend
+node_modules/
+deployment/frontend/tsconfig.tsbuildinfo

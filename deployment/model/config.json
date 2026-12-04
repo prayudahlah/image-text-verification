@@ -1,0 +1,48 @@
+{
+  "teks": "indobert",
+  "gambar": "clip",
+  "fusion": "xattn_uni",
+  "d": 256,
+  "heads": 4,
+  "layers": 1,
+  "bidirectional": false,
+  "dropout": 0.1,
+  "max_len": 128,
+  "img_size": 224,
+  "lr": 1e-05,
+  "batch": 16,
+  "epochs": 7,
+  "seed": 727,
+  "classes": [
+    "true",
+    "out-of-context",
+    "miscaptioned"
+  ],
+  "metrics_test": {
+    "acc": 0.7257,
+    "bal_acc": 0.7374,
+    "f1_macro": 0.73,
+    "f1_true": 0.7226,
+    "f1_ooc": 0.7109,
+    "f1_mc": 0.7566
+  },
+  "confusion_test": [
+    [
+      211,
+      42,
+      25
+    ],
+    [
+      76,
+      182,
+      20
+    ],
+    [
+      19,
+      10,
+      115
+    ]
+  ],
+  "pairwise_test": 0.8403,
+  "wall_clock_s": 1954.7
+}
