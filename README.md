@@ -50,11 +50,12 @@ image-text-verification/
 │   └── archive_v1/                          # Arsip ledger & pemenang pilot v1
 ├── reports/                                 # Materi laporan & seluruh visualisasi dalam satu tempat
 │   ├── docs/                                # Catatan hasil (main_results, unimodal_results, handoff, dll.)
-│   └── figures/                             # Seluruh gambar/grafik terkelompok rapi
-│       ├── diagrams/                        # Diagram alur dataset & pemodelan (.png, .svg, .html)
-│       ├── experiments/                     # Grafik eksperimen utama & perbandingan unimodal
-│       ├── audit/                           # Grafik analisis audit manusia
-│       └── archive_v1/                      # Grafik arsip pilot v1
+│   └── figures/                             # Seluruh gambar/grafik terkelompok & berurutan (01–05)
+│       ├── 01_diagrams/                     # Diagram alur penelitian & pipeline dataset (.png, .svg)
+│       ├── 02_eda/                          # Distribusi label & sampel pasangan input
+│       ├── 03_experiments/                  # Grafik ablasi, grid, tuning, OOF, test, & unimodal
+│       ├── 04_audit/                        # Seluruh grafik audit manusia & evaluasi anotator
+│       └── 05_archive_v1/                   # Arsip grafik pilot v1
 ├── deployment/                              # Aplikasi web full-stack VeritasID
 │   ├── model/                               # Artefak model final, tokenizer, & skrip inferensi
 │   ├── backend/                             # FastAPI server, engine inferensi, & scraper Kompas/Tempo
@@ -151,8 +152,8 @@ Semua skrip yang mengimpor `src.lib` dijalankan sebagai modul dari root reposito
 .venv-train/bin/python -m src.scripts.check_artifact       # Verifikasi metrik artefak fp32 & fp16
 .venv-train/bin/python src/scripts/make_figures.py         # Bangun ulang grafik eksperimen
 .venv-train/bin/python src/scripts/make_audit_figures.py   # Bangun ulang grafik audit
-.venv-train/bin/python src/scripts/make_dataset_diagram.py # Bangun diagram alur dataset
-.venv-train/bin/python src/scripts/make_modeling_diagram.py # Bangun diagram alur pemodelan
+.venv-train/bin/python src/scripts/make_dataset_diagram.py            # Bangun diagram alur dataset
+.venv-train/bin/python src/scripts/make_research_workflow_diagram.py  # Bangun diagram alur penelitian
 ```
 
 ### 3. Deployment Aplikasi Web (VeritasID)

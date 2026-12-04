@@ -97,7 +97,7 @@ results/main/
   runs/<run_id>-val.npz       ids, y, prob validasi
   runs/<run_id>-test.npz      prediksi test, hanya model final
   runs/oof.npz                gabungan lima fold
-reports/figures/experiments/  grafik bab 8 sampai 12
+reports/figures/03_experiments/  grafik bab 8 sampai 12
 ```
 
 ## Metrik

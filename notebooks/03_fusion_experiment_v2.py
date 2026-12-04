@@ -102,8 +102,10 @@ WARMUP = 0.1
 
 RESULTS = ROOT / "results"
 RESULTS_MAIN = RESULTS / "main"
-FIG = ROOT / "reports" / "figures" / "experiments"
+FIG_EDA = ROOT / "reports" / "figures" / "02_eda"
+FIG = ROOT / "reports" / "figures" / "03_experiments"
 RUNS_DIR = RESULTS_MAIN / ("runs_smoke" if SMOKE else "runs")
+FIG_EDA.mkdir(parents=True, exist_ok=True)
 FIG.mkdir(parents=True, exist_ok=True)
 RUNS_DIR.mkdir(parents=True, exist_ok=True)
 LEDGER = RESULTS_MAIN / ("ledger_smoke.csv" if SMOKE else "ledger.csv")
@@ -179,7 +181,7 @@ top = df["category"].value_counts().head(10)[::-1]
 ax[2].barh(top.index, top.values, color="#3b6ea5")
 ax[2].set_title("10 kategori terbesar")
 fig.tight_layout()
-fig.savefig(FIG / "02_distribution.png", dpi=160)
+fig.savefig(FIG_EDA / "01_label_distribution.png", dpi=160)
 plt.close(fig)
 
 print(df.groupby("label")["n_kata"].describe()[["mean", "50%", "max"]].round(2))
@@ -205,7 +207,7 @@ df["stratum"] = df["caption"].map(stratum)
 display(df.groupby(["label", "stratum"]).size().unstack(fill_value=0))
 
 # %%
-display(IPImage(filename=str(FIG / "02_distribution.png"), width=820))
+display(IPImage(filename=str(FIG_EDA / "01_label_distribution.png"), width=820))
 # %% [markdown]
 # ## 3. Preprocessing
 #
@@ -265,11 +267,11 @@ ax[1].text(
 )
 ax[1].axis("off")
 fig.tight_layout()
-fig.savefig(FIG / "03_sample_inputs.png", dpi=160)
+fig.savefig(FIG_EDA / "02_sample_pairs.png", dpi=160)
 plt.close(fig)
 
 # %%
-display(IPImage(filename=str(FIG / "03_sample_inputs.png"), width=720))
+display(IPImage(filename=str(FIG_EDA / "02_sample_pairs.png"), width=720))
 # %% [markdown]
 # ## 4. Pembagian data dan validasi
 #
@@ -818,7 +820,7 @@ if len(fus):
     ax[1].set_xlim(0.5, 1.0)
     ax[1].set_title("pairwise true lawan MC")
     fig.tight_layout()
-    fig.savefig(FIG / "07_fusion.png", dpi=160)
+    fig.savefig(FIG / "03_fusion_ablation.png", dpi=160)
     plt.close(fig)
 
     ranked = fus.sort_values("f1_macro", ascending=False).reset_index(drop=True)
@@ -921,7 +923,7 @@ if len(grid):
     ax[1].set_title("Pairwise Grid Encoder")
     ax[1].legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / ("08_encoder_grid_smoke.png" if SMOKE else "08_encoder_grid.png"), dpi=160)
+    fig.savefig(FIG / ("04_encoder_grid_smoke.png" if SMOKE else "04_encoder_grid.png"), dpi=160)
     plt.close(fig)
 
     gap = float(grid_sorted.loc[0, "f1_macro"] - grid_sorted.loc[1, "f1_macro"]) if len(grid_sorted) > 1 else 0.0
@@ -1022,7 +1024,7 @@ if len(tun):
     ax.set_xlabel("macro-F1")
     ax.set_title(f"Tuning {P['teks']}+{P['gambar']} ({P['fusion']})")
     fig.tight_layout()
-    fig.savefig(FIG / ("09_tuning_smoke.png" if SMOKE else "09_tuning.png"), dpi=160)
+    fig.savefig(FIG / ("05_hyperparameter_tuning_bar_smoke.png" if SMOKE else "05_hyperparameter_tuning_bar.png"), dpi=160)
     plt.close(fig)
 
     best_t = tun.iloc[0]
@@ -1147,7 +1149,7 @@ if len(oof_led):
     ax.set_title("5-Fold OOF per Fold")
     ax.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / ("10_oof_smoke.png" if SMOKE else "10_oof.png"), dpi=160)
+    fig.savefig(FIG / ("07_oof_5fold_bar_smoke.png" if SMOKE else "07_oof_5fold_bar.png"), dpi=160)
     plt.close(fig)
 else:
     EPOCHS_FINAL = int(P["epoch_best"])
@@ -1347,7 +1349,7 @@ if test_files:
             ax.text(c_i, r_i, str(cm[r_i, c_i]), ha="center", va="center", color="white" if cm[r_i, c_i] > cm.max() / 2 else "black")
     fig.colorbar(im, ax=ax, fraction=0.046)
     fig.tight_layout()
-    fig.savefig(FIG / ("12_confusion_smoke.png" if SMOKE else "12_confusion.png"), dpi=160)
+    fig.savefig(FIG / ("12_confusion_matrix_counts_smoke.png" if SMOKE else "12_confusion_matrix_counts.png"), dpi=160)
     plt.close(fig)
 
     err = test_df.assign(pred=[LABEL_NAMES[i] for i in pred], conf=probs.max(1))
@@ -1443,7 +1445,7 @@ else:
     ax.set_ylabel("macro-F1 di test 700")
     ax.set_title("Unimodal yang di-tuning lawan fusion")
     fig.tight_layout()
-    fig.savefig(FIG / ("29_unimodal_notebook_smoke.png" if SMOKE else "29_unimodal_notebook.png"), dpi=160)
+    fig.savefig(FIG / ("16_unimodal_vs_fusion_notebook_smoke.png" if SMOKE else "16_unimodal_vs_fusion_notebook.png"), dpi=160)
     plt.close(fig)
 
 # %%

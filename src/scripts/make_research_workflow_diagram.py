@@ -3,9 +3,10 @@
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "reports" / "figures" / "diagrams"
+OUT = ROOT / "reports" / "figures" / "01_diagrams"
 OUT.mkdir(parents=True, exist_ok=True)
 
 W, H = 1460, 740
@@ -142,18 +143,10 @@ svg.append(
 svg.append("</svg>")
 
 svg_content = "".join(svg)
-svg_path = OUT / "modeling_pipeline.svg"
-png_path = OUT / "modeling_pipeline.png"
-html_path = OUT / "modeling_pipeline.html"
+svg_path = OUT / "01_research_workflow.svg"
+png_path = OUT / "01_research_workflow.png"
 
 svg_path.write_text(svg_content, encoding="utf-8")
-html_path.write_text(
-    "<!DOCTYPE html><html><head><meta charset='utf-8'>"
-    "<style>html,body{margin:0;padding:12px;background:#fff;overflow-x:hidden;}"
-    "svg{max-width:100%;height:auto;display:block;}</style></head>"
-    f"<body>{svg_content}</body></html>",
-    encoding="utf-8",
-)
 
 
 def render_png_pillow(out_png: Path) -> bool:
@@ -276,23 +269,33 @@ def simpan_png(svg_bytes: bytes, out_png: Path) -> bool:
     for exe in ("msedge", "chrome", "google-chrome", "chromium"):
         browser = shutil.which(exe)
         if browser:
-            cmd = [
-                browser,
-                "--headless",
-                "--disable-gpu",
-                f"--screenshot={out_png}",
-                f"--window-size={W},{H}",
-                html_path.as_uri(),
-            ]
-            res = subprocess.run(cmd, capture_output=True, text=True)
-            if res.returncode == 0 and out_png.exists():
-                return True
+            with tempfile.NamedTemporaryFile("w", suffix=".html", encoding="utf-8", delete=False) as tmp:
+                tmp.write(
+                    "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+                    "<style>html,body{margin:0;padding:12px;background:#fff;overflow-x:hidden;}"
+                    "svg{max-width:100%;height:auto;display:block;}</style></head>"
+                    f"<body>{svg_content}</body></html>"
+                )
+                tmp_path = Path(tmp.name)
+            try:
+                cmd = [
+                    browser,
+                    "--headless",
+                    "--disable-gpu",
+                    f"--screenshot={out_png}",
+                    f"--window-size={W},{H}",
+                    tmp_path.as_uri(),
+                ]
+                res = subprocess.run(cmd, capture_output=True, text=True)
+                if res.returncode == 0 and out_png.exists():
+                    return True
+            finally:
+                tmp_path.unlink(missing_ok=True)
 
     return False
 
 
 print("ditulis:", svg_path)
-print("ditulis:", html_path)
 if simpan_png(svg_content.encode("utf-8"), png_path):
     print("ditulis:", png_path)
 else:

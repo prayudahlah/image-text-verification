@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RESULTS_MAIN = ROOT / "results" / "main"
 RESULTS_UNI = ROOT / "results" / "unimodal"
 DOCS = ROOT / "reports" / "docs"
-FIG = ROOT / "reports" / "figures" / "experiments"
+FIG = ROOT / "reports" / "figures" / "03_experiments"
 RUNS = RESULTS_UNI / "runs"
 SMOKE = os.getenv("SMOKE", "0") == "1"
 LEDGER = RESULTS_UNI / ("ledger_unimodal_smoke.csv" if SMOKE else "ledger_unimodal.csv")
@@ -290,7 +290,7 @@ def fig_tuning() -> None:
         ax.set_xlabel("macro-F1")
         ax.set_xlim(0, 0.8)
     fig.tight_layout()
-    fig.savefig(FIG / ("27_unimodal_tuning_smoke.png" if SMOKE else "27_unimodal_tuning.png"))
+    fig.savefig(FIG / ("14_unimodal_tuning_smoke.png" if SMOKE else "14_unimodal_tuning.png"))
     plt.close(fig)
 
 
@@ -323,7 +323,7 @@ def fig_compare(test) -> None:
     ax.set_ylabel("macro-F1 di test 700")
     ax.set_title("Perbandingan unimodal dan fusion")
     fig.tight_layout()
-    fig.savefig(FIG / ("28_unimodal_compare_smoke.png" if SMOKE else "28_unimodal_compare.png"))
+    fig.savefig(FIG / ("15_unimodal_vs_fusion_smoke.png" if SMOKE else "15_unimodal_vs_fusion.png"))
     plt.close(fig)
 
     lines = ["# Hasil tuning unimodal", "", "| Modalitas | macro-F1 test | pairwise test |", "|---|---|---|"]

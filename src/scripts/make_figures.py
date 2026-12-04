@@ -12,7 +12,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results" / "main"
-FIG = ROOT / "reports" / "figures" / "experiments"
+FIG = ROOT / "reports" / "figures" / "03_experiments"
 LEDGER = RESULTS / "ledger.csv"
 NB = ROOT / "notebooks" / "03_fusion_experiment_v2.ipynb"
 
@@ -91,7 +91,7 @@ def fig_ladder(df: pd.DataFrame) -> None:
         ax.set_xlabel("macro-F1")
     fig.suptitle("Tangga hasil dari baseline sampai model final", y=1.02, fontsize=12)
     fig.tight_layout()
-    fig.savefig(FIG / "13_ladder.png", bbox_inches="tight")
+    fig.savefig(FIG / "01_experiment_ladder.png", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -143,7 +143,7 @@ def fig_per_class(df: pd.DataFrame) -> None:
     ax.legend(ncol=3, loc="upper left")
     ax.set_title("F1 per kelas di sepanjang tangga eksperimen")
     fig.tight_layout()
-    fig.savefig(FIG / "14_per_class.png")
+    fig.savefig(FIG / "02_f1_per_class_progression.png")
     plt.close(fig)
 
 
@@ -165,7 +165,7 @@ def fig_tuning(df: pd.DataFrame) -> None:
     ax.grid(False)
     fig.colorbar(im, ax=ax, fraction=0.046, label="macro-F1")
     fig.tight_layout()
-    fig.savefig(FIG / "15_tuning_heatmap.png")
+    fig.savefig(FIG / "06_hyperparameter_tuning_heatmap.png")
     plt.close(fig)
 
 
@@ -186,7 +186,7 @@ def fig_oof(df: pd.DataFrame) -> None:
     ax.set_title("Stabilitas 5-fold OOF")
     ax.legend(loc="lower right")
     fig.tight_layout()
-    fig.savefig(FIG / "16_oof_stability.png")
+    fig.savefig(FIG / "08_oof_5fold_stability.png")
     plt.close(fig)
 
 
@@ -206,7 +206,7 @@ def fig_final(df: pd.DataFrame) -> None:
     ax.set_title("Tiga seed model final di test 700")
     ax.legend(loc="lower right")
     fig.tight_layout()
-    fig.savefig(FIG / "17_final_seeds.png")
+    fig.savefig(FIG / "11_final_seeds_test.png")
     plt.close(fig)
 
 
@@ -234,7 +234,7 @@ def fig_cost(df: pd.DataFrame) -> None:
     ax.set_title("Waktu latih lawan performa")
     ax.legend(loc="lower right")
     fig.tight_layout()
-    fig.savefig(FIG / "18_training_cost.png")
+    fig.savefig(FIG / "10_training_cost_vs_f1.png")
     plt.close(fig)
 
 
@@ -278,7 +278,7 @@ def fig_curves(df: pd.DataFrame) -> None:
         ax.legend(ncol=3, fontsize=6)
     fig.suptitle("Kurva validasi per epoch", fontsize=12)
     fig.tight_layout()
-    fig.savefig(FIG / "19_validation_curves.png")
+    fig.savefig(FIG / "09_validation_curves.png")
     plt.close(fig)
 
 
@@ -314,7 +314,7 @@ def fig_confusion(path: Path) -> None:
     ax.grid(False)
     fig.colorbar(im, ax=ax, fraction=0.046, label="proporsi per baris")
     fig.tight_layout()
-    fig.savefig(FIG / "20_confusion_pct.png")
+    fig.savefig(FIG / "13_confusion_matrix_percent.png")
     plt.close(fig)
 
 
@@ -329,9 +329,20 @@ def main() -> int:
     fig_cost(df)
     fig_curves(df)
     fig_confusion(NB)
-    out = sorted(FIG.glob("1[3-9]_*.png")) + sorted(FIG.glob("20_*.png"))
-    for p in out:
-        print("tulis:", p.relative_to(ROOT))
+    generated = [
+        "01_experiment_ladder.png",
+        "02_f1_per_class_progression.png",
+        "06_hyperparameter_tuning_heatmap.png",
+        "08_oof_5fold_stability.png",
+        "09_validation_curves.png",
+        "10_training_cost_vs_f1.png",
+        "11_final_seeds_test.png",
+        "13_confusion_matrix_percent.png",
+    ]
+    for name in generated:
+        p = FIG / name
+        if p.exists():
+            print("tulis:", p.relative_to(ROOT))
     return 0
 
 

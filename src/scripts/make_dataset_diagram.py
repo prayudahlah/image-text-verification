@@ -3,7 +3,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "reports" / "figures" / "diagrams"
+OUT = ROOT / "reports" / "figures" / "01_diagrams"
 OUT.mkdir(parents=True, exist_ok=True)
 
 W, H = 1460, 660
@@ -72,7 +72,5 @@ svg.append(f'<text x="1108" y="588" font-size="12" fill="{ABU}">di data/images/<
 svg.append(f'<text x="1108" y="610" font-size="12" fill="{ABU}">04_images.jsonl</text>')
 svg.append("</svg>")
 
-(OUT / "dataset_pipeline.svg").write_text("".join(svg))
-(OUT / "dataset_pipeline.html").write_text(
-    '<html><body style="margin:0;background:#fff">' + "".join(svg) + "</body></html>")
-print("ditulis:", OUT / "dataset_pipeline.svg")
+(OUT / "02_dataset_pipeline.svg").write_text("".join(svg), encoding="utf-8")
+print("ditulis:", OUT / "02_dataset_pipeline.svg")

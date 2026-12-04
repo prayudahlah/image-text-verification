@@ -88,7 +88,7 @@ MAX_LEN = 128
 IMG_SIZE = 224
 
 RESULTS = ROOT / "results" / "archive_v1"
-FIG = ROOT / "reports" / "figures" / "archive_v1"
+FIG = ROOT / "reports" / "figures" / "05_archive_v1"
 RUNS_DIR = RESULTS / ("runs_smoke" if SMOKE else "runs")
 FIG.mkdir(parents=True, exist_ok=True)
 RUNS_DIR.mkdir(parents=True, exist_ok=True)
@@ -147,7 +147,7 @@ top = df["category"].value_counts().head(10)[::-1]
 ax[2].barh(top.index, top.values, color="#3b6ea5")
 ax[2].set_title("10 kategori terbesar")
 fig.tight_layout()
-fig.savefig(FIG / "02_distribution.png", dpi=160)
+fig.savefig(FIG / "01_label_distribution.png", dpi=160)
 plt.close(fig)
 
 print(df.groupby("label")["n_kata"].describe()[["mean", "50%", "max"]].round(2))
@@ -218,7 +218,7 @@ ax[1].text(
 )
 ax[1].axis("off")
 fig.tight_layout()
-fig.savefig(FIG / "03_sample_inputs.png", dpi=160)
+fig.savefig(FIG / "02_sample_pairs.png", dpi=160)
 plt.close(fig)
 
 # %% [markdown]
@@ -666,7 +666,7 @@ ax.axvline(0.196, color="#b5654a", linestyle="--", linewidth=1)
 ax.set_xlabel("macro-F1")
 ax.set_title("Tahap 1: ablasi modalitas dan grid encoder")
 fig.tight_layout()
-fig.savefig(FIG / "06_encoder_grid.png", dpi=160)
+fig.savefig(FIG / "03_encoder_grid.png", dpi=160)
 plt.close(fig)
 
 grid = led[led.kode.isin(["M1", "M2", "M3", "M4"])].drop_duplicates("kode")

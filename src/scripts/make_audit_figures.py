@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-FIG = ROOT / "reports" / "figures" / "experiments"
+FIG = ROOT / "reports" / "figures" / "04_audit"
 FIG.mkdir(parents=True, exist_ok=True)
 EXPORTS = ROOT / "data" / "audit_exports"
 PAIRS = ROOT / "data" / "07_pairs.jsonl"
@@ -107,7 +107,7 @@ def fig_strata(ans: dict, meta: dict, po: float, ac: float) -> None:
     ax.set_title(f"Audit label true per strata sumber foto (kesepakatan {po:.0%}, AC1 {ac:.3f})")
     ax.legend(ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.22))
     fig.tight_layout()
-    fig.savefig(FIG / "21_audit_strata.png", bbox_inches="tight")
+    fig.savefig(FIG / "02_audit_ratings_by_strata.png", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -141,7 +141,7 @@ def fig_raters_per_rater(ans: dict, test_ans: dict, meta_test: dict) -> None:
     ax.set_ylabel("MC dinilai tidak (%)")
     ax.set_title("Deteksi miscaptioned per penilai")
     fig.tight_layout()
-    fig.savefig(FIG / "22_audit_raters.png")
+    fig.savefig(FIG / "05_rater_mc_detection.png")
     plt.close(fig)
 
 
@@ -163,7 +163,7 @@ def fig_test_classes(test_ans: dict, meta_test: dict) -> None:
     ax.set_title("Jawaban penilai pada set uji")
     ax.legend(ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.18))
     fig.tight_layout()
-    fig.savefig(FIG / "23_test_per_class.png")
+    fig.savefig(FIG / "06_test_ratings_by_class.png")
     plt.close(fig)
 
 
@@ -201,7 +201,7 @@ def fig_mc_entity(test_ans: dict, meta_test: dict) -> None:
     ax.set_ylabel("MC dinilai tidak (%)")
     ax.set_title("Deteksi miscaptioned per jenis entitas yang diganti")
     fig.tight_layout()
-    fig.savefig(FIG / "24_mc_entity.png")
+    fig.savefig(FIG / "07_mc_detection_by_entity_type.png")
     plt.close(fig)
 
 
@@ -234,7 +234,12 @@ def main() -> int:
     fig_test_classes(test_ans, meta_test)
     fig_mc_entity(test_ans, meta_test)
 
-    for name in ["21_audit_strata.png", "22_audit_raters.png", "23_test_per_class.png", "24_mc_entity.png"]:
+    for name in [
+        "02_audit_ratings_by_strata.png",
+        "05_rater_mc_detection.png",
+        "06_test_ratings_by_class.png",
+        "07_mc_detection_by_entity_type.png",
+    ]:
         print("tulis:", (FIG / name).relative_to(ROOT))
     return 0
 
