@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv-train/
 venv/
 env/
 build/
@@ -14,15 +15,19 @@ dist/
 # Data mentah dan cache
 data/images/
 data/raw/
+data/cache/
+data/arsip/
+data/audit_exports/
 data_cache/
 *.npz
 data/urls.json
 data/articles_raw.jsonl
 data/articles.jsonl
 data/pairs_v1.jsonl
-data_collection/output/
+data/pairs_draft.jsonl
 
-# Model dan checkpoint
+# Model, artefak, dan checkpoint
+artifacts/
 *.pt
 *.pth
 *.ckpt
@@ -33,11 +38,9 @@ data_collection/output/
 .cache/
 hf_cache/
 
-# Environment
+# Environment & log
 .env
 .env.*
-
-# Log
 *.log
 
 # OS dan editor
@@ -45,24 +48,15 @@ hf_cache/
 Thumbs.db
 .vscode/
 .idea/
-data/pairs_draft.jsonl
 
-# Eksperimen fusion
-.venv-train/
-data/cache/
-experiments/runs*/
-experiments/ledger_smoke.csv
-experiments/pemenang_smoke.json
-experiments/pemenang_fusion_smoke.json
-experiments/v1/runs*/
-experiments/v1/ledger_smoke.csv
-experiments/v1/pemenang_smoke.json
+# Output eksperimen sementara & smoke test
+results/*/runs*/
+results/*/*_smoke.csv
+results/*/*_smoke.json
+reports/docs/*_smoke.md
+reports/figures/*/*_smoke.png
 
-data/arsip/
-data/audit_exports/
-
-# Artefak model dan eksperimen unimodal
-artifacts/
-experiments/ledger_unimodal_smoke.csv
-experiments/HASIL_UNIMODAL_smoke.md
-experiments/figures/*_smoke.png
+# Frontend
+node_modules/
+deployment/frontend/dist/
+deployment/frontend/tsconfig.tsbuildinfo
