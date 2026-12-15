@@ -37,13 +37,11 @@ Laporan lengkap angka, ablasi, tuning, audit manusia, dan peta isi repo tersedia
 image-text-verification/
 ├── data/                                    # Dataset hasil pipeline (01_urls.json .. 07_pairs.jsonl)
 ├── notebooks/                               # Seluruh notebook berurutan sesuai alur riset
-│   ├── 01_data_pipeline.ipynb               # Pengumpulan, pembersihan, pembuatan MC/OOC, & split fold
-│   ├── 02_fusion_experiment_v1.{py,ipynb}   # Pilot eksperimen fusion v1 (pemilihan protokol)
-│   ├── 03_fusion_experiment_v2.{py,ipynb}   # Eksperimen utama v2 (ablasi, grid, tuning, OOF, test, unimodal)
-│   └── 04_audit_analysis.ipynb              # Analisis audit kualitas label oleh penilai manusia
+│   ├── 01_data_collection.ipynb             # Pengumpulan data, split fold, dan audit label
+│   └── 02_modelling.ipynb                   # Eksperimen utama (ablasi, grid, tuning, OOF, test, unimodal)
 ├── src/                                     # Kode Python modular & skrip otomatisasi
 │   ├── lib/                                 # Modul inti: data, images, metrics, models, plots, run
-│   └── scripts/                             # Runner notebook, cache, arsip, tuning, artefak, & grafik
+│   └── scripts/                             # Cache, arsip, tuning, artefak, & grafik
 ├── results/                                 # Log metrik & output eksperimen (CSV/JSON)
 │   ├── main/                                # Ledger utama, kurva, winner*, confusion_test, image_archive
 │   ├── unimodal/                            # Ledger eksperimen tuning unimodal
@@ -115,7 +113,7 @@ Detail lengkap prasyarat hardware/software, penyiapan bobot `.pt`, mode produksi
 ```bash
 pip install -r requirements.txt
 # Opsional: buat berkas .env berisi OPENCODE_API_KEY jika ingin generate caption MC baru
-jupyter lab notebooks/01_data_pipeline.ipynb
+jupyter lab notebooks/01_data_collection.ipynb
 ```
 * Notebook hanya memanggil LLM untuk artikel yang belum memiliki respons di `data/05_mc_raw.jsonl`. Karena berkas tersebut sudah ikut di repositori, menjalankan ulang notebook tidak membutuhkan kunci API dan menghasilkan dataset yang identik.
 * Daftar URL dibekukan di `data/01_urls.json`; ubah `RECOLLECT = True` hanya jika ingin mengumpulkan ulang korpus baru.
@@ -128,19 +126,17 @@ uv pip install --python .venv-train/bin/python -r requirements-train.txt
 .venv-train/bin/python -m ipykernel install --user --name image-text-fusion
 ```
 
-Unduh arsip gambar dataset (otomatis dipanggil pada Bab 3 `notebooks/03_fusion_experiment_v2.ipynb` dari manifest `results/main/image_archive.json`), lalu bangun cache gambar sekali:
+Unduh arsip gambar dataset (otomatis dipanggil pada Bab 3 `notebooks/02_modelling.ipynb` dari manifest `results/main/image_archive.json`), lalu bangun cache gambar sekali:
 ```bash
 .venv-train/bin/python -m src.scripts.build_cache
 ```
 
-Jalankan notebook eksperimen utama (`notebooks/03_fusion_experiment_v2.py` -> `.ipynb`):
+Notebook dijalankan langsung di Jupyter, bukan lewat skrip:
 ```bash
-# Uji cepat (smoke test)
-SMOKE=1 .venv-train/bin/python src/scripts/run_notebook.py
-
-# Eksekusi penuh
-.venv-train/bin/python src/scripts/run_notebook.py
+jupyter lab notebooks/02_modelling.ipynb
 ```
+Pilih kernel `image-text-fusion` di pojok kanan atas. Notebook ini menyimpan output final, jadi buka untuk dibaca. Menjalankan ulang seluruh sel akan menimpa output, `results/main/winner.json`, dan sebagian gambar di `reports/figures/`.
+
 Tahap eksperimen dikendalikan lewat variabel lingkungan `RUN_BASELINE`, `RUN_FUSION`, `RUN_GRID`, `RUN_TUNING`, `RUN_OOF`, dan `RUN_FINAL`. Run yang sudah tercatat di `results/main/ledger.csv` otomatis dilewati kecuali `FORCE=1`.
 
 #### Skrip Utilitas (`src/scripts/`)

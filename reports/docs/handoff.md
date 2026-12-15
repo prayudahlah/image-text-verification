@@ -31,19 +31,16 @@ transformers.
 
 ## Cara melanjutkan
 
-1. Buka `notebooks/03_fusion_experiment_v2.ipynb` di Jupyter, bukan berkas `.py`.
-2. Jalankan sel dari atas sampai bab 7. Semua run dilewati karena ledger sudah berisi,
-   jadi hanya butuh satu sampai dua menit. Gambar akan diunduh otomatis dari Drive pada
-   bab 3 kalau belum ada.
-3. Tulis dan jalankan sel bab 8 sampai 12. Markdown tiap bab berisi tujuan, input, output,
-   keputusan, dan kontraknya.
-4. Jangan jalankan `src/scripts/run_notebook.py` selama mengerjakan. Runner membangun ulang
-   `.ipynb` dari `.py`, dan `.py` belum berisi kodemu, jadi pekerjaanmu akan hilang.
-5. Setelah selesai, sinkronkan kembali ke `.py`:
-
-```
-jupytext --to py:percent notebooks/03_fusion_experiment_v2.ipynb -o notebooks/03_fusion_experiment_v2.py
-```
+1. Buka `notebooks/02_modelling.ipynb` di Jupyter. Notebook ini satu-satunya
+   sumber, tidak ada lagi berkas `.py` pendamping.
+2. Buka untuk dibaca. Output final sudah tersimpan, termasuk tabel, log epoch, dan grafik.
+   Menjalankan seluruh sel akan menimpa output, `results/main/winner.json`, dan sebagian
+   gambar di `reports/figures/`.
+3. Kalau perlu menjalankan sebagian sel saja, jalankan sel itu sendiri. Run latih yang
+   sudah tercatat di `results/main/ledger.csv` otomatis dilewati kecuali `FORCE=1`.
+   Gambar diunduh otomatis dari Drive pada bab 3 kalau belum ada.
+4. Markdown tiap bab berisi tujuan, input, output, dan keputusan, jadi isi notebook bisa
+   diubah tanpa menyentuh sel kode.
 
 ## Data dan gambar
 

@@ -10,7 +10,7 @@ Dokumen ini memetakan seluruh folder dan setiap berkas di repositori **`image-te
 |---|---|---|
 | **Root (`/`)** | Konfigurasi Repo & Entry Point | Dokumentasi utama (`README.md`), aturan Git (`.gitignore`), serta daftar dependensi umum & training |
 | **`data/`** | Sisi Data (Dataset Pipeline) | Seluruh keluaran bertahap penyusunan dataset (`01` s.d. `07`) hingga korpus final ber-fold |
-| **`notebooks/`** | Sisi Eksperimen Interaktif | Seluruh notebook utama yang tersusun urut `01`–`04` (data, pilot v1, eksperimen v2, audit manusia) |
+| **`notebooks/`** | Sisi Eksperimen Interaktif | Dua notebook utama: `01` data dan audit label, `02` pemodelan |
 | **`src/`** | Sisi Kode Python (Core & Automation) | Modul library reusable (`src/lib/`) dan skrip otomatisasi training, artefak, & visualisasi (`src/scripts/`) |
 | **`results/`** | Sisi Output & Log Eksperimen | Data mentah hasil eksperimen (CSV/JSON): ledger metrik, kurva, pemenang, audit, dan arsip v1 |
 | **`reports/`** | Sisi Laporan & Visualisasi | Dokumen ringkasan hasil (`docs/`) dan seluruh gambar/grafik terkelompok urut `01`–`05` (`figures/`) |
@@ -31,7 +31,7 @@ Dokumen ini memetakan seluruh folder dan setiap berkas di repositori **`image-te
 
 ## 2. Folder `data/` — Sisi Dataset & Korpus
 
-Seluruh file di folder ini dihasilkan berurutan oleh `notebooks/01_data_pipeline.ipynb` dan sebagian dibaca juga oleh backend deployment untuk sampel terkurasi.
+Seluruh file di folder ini dihasilkan berurutan oleh `notebooks/01_data_collection.ipynb` dan sebagian dibaca juga oleh backend deployment untuk sampel terkurasi.
 
 | Berkas | Sisi / Peran | Penjelasan |
 |---|---|---|
@@ -52,12 +52,8 @@ Semua notebook disatukan di satu tempat dan diberi nomor urut sesuai alur riset.
 
 | Berkas | Sisi / Peran | Penjelasan |
 |---|---|---|
-| `notebooks/01_data_pipeline.ipynb` | Sisi Data Collection | Pipeline lengkap pengumpulan URL, scraping artikel, filter & dedup, pembuatan pasangan OOC & MC (LLM), pembagian fold, hingga unduh gambar |
-| `notebooks/02_fusion_experiment_v1.py` | Sisi Modeling (Pilot v1 — Jupytext) | Sumber teks Python (format percent) untuk eksperimen fusion v1 yang dipakai sebagai pilot pemilihan protokol latih |
-| `notebooks/02_fusion_experiment_v1.ipynb` | Sisi Modeling (Pilot v1 — Notebook) | Versi notebook hasil eksekusi dari `02_fusion_experiment_v1.py` beserta output tabel & grafiknya |
-| `notebooks/03_fusion_experiment_v2.py` | Sisi Modeling (Utama v2 — Jupytext) | Sumber utama eksperimen v2 (Bab 1–13): EDA, ablasi modalitas & fusion, grid encoder, tuning, 5-fold OOF, 3-seed test 700, error analysis, dan tuning unimodal |
-| `notebooks/03_fusion_experiment_v2.ipynb` | Sisi Modeling (Utama v2 — Notebook) | Versi notebook tereksekusi dari `03_fusion_experiment_v2.py` yang menyimpan seluruh output tabel, log epoch, dan grafik inline |
-| `notebooks/04_audit_analysis.ipynb` | Sisi Audit Kualitas Data | Analisis audit manusia terhadap label `true` per strata (A/B/C), selang kepercayaan Clopper–Pearson, serta reliabilitas antar-penilai (Cohen's Kappa & Gwet's AC1) |
+| `notebooks/01_data_collection.ipynb` | Sisi Data Collection | Pipeline lengkap pengumpulan URL, scraping artikel, filter & dedup, pembuatan pasangan OOC & MC (LLM), pembagian fold, unduh gambar, dan audit label `true` oleh penilai manusia (Bab 14) |
+| `notebooks/02_modelling.ipynb` | Sisi Modeling | Eksperimen utama (Bab 1–13): EDA, ablasi modalitas & fusion, grid encoder, tuning, 5-fold OOF, 3-seed test 700, error analysis, dan tuning unimodal. Menyimpan seluruh output tabel, log epoch, dan grafik inline |
 
 ---
 
@@ -83,7 +79,6 @@ Kode Python dipisahkan dari hasil eksperimen agar bersih, mudah dirawat, dan dap
 | Berkas | Sisi / Peran | Penjelasan |
 |---|---|---|
 | `src/scripts/__init__.py` | Package Marker | Memungkinkan eksekusi skrip sebagai modul via `python -m src.scripts.<nama>` |
-| `src/scripts/run_notebook.py` | Runner Notebook | Membaca sumber `.py` (default `03_fusion_experiment_v2.py`) via `jupytext`, mengeksekusinya dengan `nbclient`, dan menyimpan `.ipynb` |
 | `src/scripts/build_cache.py` | Pre-processing Gambar | Menjalankan `build_cache()` secara paralel untuk membuat cache gambar letterbox 256px di `data/cache/img256/` agar training cepat |
 | `src/scripts/make_image_archive.py` | Pengemasan Dataset | Membagi seluruh gambar dataset menjadi 5 berkas `.tar` beserta checksum SHA-256 dan menyimpannya ke manifest `results/main/image_archive.json` |
 | `src/scripts/tune_unimodal.py` | Eksperimen Unimodal | Menjalankan grid tuning 6 kombinasi (lr × dropout), 5-fold OOF (teks), dan evaluasi 3-seed test 700 untuk baseline unimodal A1 (IndoBERT) & A2 (CLIP) |
@@ -160,8 +155,17 @@ Berisi seluruh keluaran terstruktur (CSV/JSON/JSONL) tanpa dicampur dengan kode 
 #### `02_eda/` — Eksplorasi Dataset
 | Berkas | Penjelasan |
 |---|---|
-| `01_label_distribution.png` | Grafik distribusi jumlah kelas & karakteristik panjang caption dataset |
-| `02_sample_pairs.png` | Contoh visual pasangan gambar (hasil letterbox) dan caption dari tiap kelas |
+| `01_class_distribution.png` | Distribusi kelas `true`, `out-of-context`, dan `miscaptioned` beserta porsinya |
+| `02_split_composition.png` | Komposisi kelas di dalam pool dan test |
+| `03_caption_length_words.png` | Sebaran panjang caption per kelas dalam satuan kata |
+| `04_caption_length_tokens.png` | Sebaran panjang caption dalam token dan batas `max_len` 128 |
+| `05_image_ratio.png` | Sebaran rasio gambar asli, dominan 16:9 |
+| `06_image_reuse.png` | Gambar `true` yang juga dipakai di kelas lain |
+| `07_caption_reuse.png` | Caption unik per kelas, `true` dan `out-of-context` identik |
+| `08_mc_construction.png` | Hasil validasi kandidat `miscaptioned` |
+| `09_fold_balance.png` | Jumlah pasangan per fold |
+| `10_category_coverage.png` | Sepuluh kategori terbesar di pool dan test |
+| `11_letterbox_sample.png` | Contoh pasangan gambar dan caption setelah letterbox 256 px |
 
 #### `03_experiments/` — Grafik Eksperimen, Tuning, & Evaluasi Model
 | Berkas | Penjelasan |
