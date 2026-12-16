@@ -1,10 +1,10 @@
 # image-text-verification (VeritasID)
 
-Sistem verifikasi keselarasan gambar dan teks berita berbahasa Indonesia berbasis **Multimodal Deep Learning**. Diberi satu gambar dan satu caption, model mengklasifikasikannya ke dalam tiga kelas:
+Sistem klasifikasi keselarasan gambar dan takarir berita berbahasa Indonesia berbasis pembelajaran multimodal. Diberi satu gambar dan satu caption, model mengklasifikasikannya ke dalam tiga kelas:
 
-* **`true`** — gambar dan caption selaras serta berasal dari peristiwa yang sama.
+* **`true`** — gambar dan caption asli dari artikel yang sama; keselarasan semantik merupakan asumsi konstruksi label.
 * **`out-of-context`** — gambar dan caption masing-masing asli, tetapi dipasangkan dari berita/konteks yang berbeda.
-* **`miscaptioned`** — gambar asli, tetapi entitas penting pada caption telah diubah sehingga tidak lagi sesuai dengan gambar.
+* **`miscaptioned`** — gambar asli dengan entitas caption yang dimanipulasi; ketidaksesuaian visual merupakan tujuan konstruksi.
 
 ---
 
@@ -22,52 +22,20 @@ Evaluasi dilakukan pada set uji terpisah sebanyak **700 pasangan dari 278 artike
 | **Ensemble 3-Seed Multimodal** | Gabungan 3 seed di test 700 | **0,7376** | **0,8542** |
 | **Artefak Deployment (1 Seed)** | IndoBERT + CLIP, x-attn 1 arah, 7 epoch, seed 727 | **0,7300** (Acc 0,7257) | **0,8403** |
 
-Laporan lengkap angka, ablasi, tuning, audit manusia, dan peta isi repo tersedia di:
-* [`reports/docs/repo_structure.md`](reports/docs/repo_structure.md) *(penjelasan lengkap setiap folder & per file)*
-* [`reports/docs/main_results.md`](reports/docs/main_results.md)
-* [`reports/docs/unimodal_results.md`](reports/docs/unimodal_results.md)
-* [`reports/docs/entity_check.md`](reports/docs/entity_check.md)
-* [`reports/docs/handoff.md`](reports/docs/handoff.md)
+Detail eksperimen tersedia pada [notebook pemodelan](notebooks/02_modelling.ipynb). B0 adalah skor validasi fold 0; hasil test dan OOF tidak boleh dianggap berasal dari split yang sama. Artefak deployment merupakan model satu seed yang dilatih terpisah dari ensemble.
 
----
+## Struktur repositori
 
-## Struktur Repositori
-
-```text
-image-text-verification/
-├── data/                                    # Dataset hasil pipeline (01_urls.json .. 07_pairs.jsonl)
-├── notebooks/                               # Seluruh notebook berurutan sesuai alur riset
-│   ├── 01_data_collection.ipynb             # Pengumpulan data, split fold, dan audit label
-│   └── 02_modelling.ipynb                   # Eksperimen utama (ablasi, grid, tuning, OOF, test, unimodal)
-├── src/                                     # Kode Python modular & skrip otomatisasi
-│   ├── lib/                                 # Modul inti: data, images, metrics, models, plots, run
-│   └── scripts/                             # Cache, arsip, tuning, artefak, & grafik
-├── results/                                 # Log metrik & output eksperimen (CSV/JSON)
-│   ├── main/                                # Ledger utama, kurva, winner*, confusion_test, image_archive
-│   ├── unimodal/                            # Ledger eksperimen tuning unimodal
-│   ├── audit/                               # Data item, jawaban, dan ringkasan audit manusia
-│   └── archive_v1/                          # Arsip ledger & pemenang pilot v1
-├── reports/                                 # Materi laporan & seluruh visualisasi dalam satu tempat
-│   ├── docs/                                # Peta repo (`repo_structure.md`) & catatan hasil (`main_results`, `unimodal_results`, dll.)
-│   └── figures/                             # Seluruh gambar/grafik terkelompok & berurutan (01–05)
-│       ├── 01_diagrams/                     # Diagram alur penelitian & pipeline dataset (.png, .svg)
-│       ├── 02_eda/                          # Distribusi label & sampel pasangan input
-│       ├── 03_experiments/                  # Grafik ablasi, grid, tuning, OOF, test, & unimodal
-│       ├── 04_audit/                        # Seluruh grafik audit manusia & evaluasi anotator
-│       └── 05_archive_v1/                   # Arsip grafik pilot v1
-├── deployment/                              # Aplikasi web full-stack VeritasID
-│   ├── model/                               # Artefak model final, tokenizer, & skrip inferensi
-│   ├── backend/                             # FastAPI server, engine inferensi, & scraper Kompas/Tempo
-│   ├── frontend/                            # Antarmuka web React + TypeScript + Tailwind CSS
-│   ├── start.ps1                            # Skrip menjalankan backend & frontend sekaligus (Windows)
-│   ├── how_to_deploy.md                     # Panduan lengkap deployment, requirements, & API
-│   └── README.md                            # Ringkasan cepat deployment
-├── README.md
-├── requirements.txt                         # Dependensi umum pipeline dataset & notebook dasar
-└── requirements-train.txt                   # Pin dependensi lengkap environment training (.venv-train)
-```
-
----
+| Lokasi | Isi |
+|---|---|
+| [notebooks/01_data_collection.ipynb](notebooks/01_data_collection.ipynb) | Pengumpulan data, konstruksi label, split, audit historis |
+| [notebooks/02_modelling.ipynb](notebooks/02_modelling.ipynb) | EDA, pemodelan, tuning, OOF, evaluasi final |
+| [data/](data/) | Metadata dan dataset final |
+| [src/lib/](src/lib/) | Modul Python pendukung skrip dan deployment; notebook pemodelan mandiri |
+| [src/scripts/](src/scripts/) | Utilitas cache, eksperimen tambahan, visualisasi, artefak |
+| [results/](results/) | Ledger, konfigurasi terpilih, audit, hasil pilot |
+| [reports/figures/](reports/figures/) | Diagram, visualisasi EDA, eksperimen, dan audit |
+| [deployment/](deployment/) | Aplikasi web dan inferensi model |
 
 ## Dataset
 
@@ -92,78 +60,73 @@ Artikel dengan foto yang sama dideduplikasi berdasarkan path foto (`/data/photo/
 
 ---
 
-## Requirements & Setup Environment
+## Panduan penggunaan
 
-Repositori menyediakan berkas dependensi terpisah sesuai kebutuhan:
+### 1. Meninjau hasil penelitian (disarankan)
 
-| Kebutuhan | Berkas Requirements | Perintah Instalasi Singkat |
-|---|---|---|
-| **Pipeline Dataset & Notebook Dasar** | `requirements.txt` | `pip install -r requirements.txt` |
-| **Training & Eksperimen Penuh** | `requirements-train.txt` | `uv venv --python 3.12 .venv-train && uv pip install --python .venv-train/bin/python -r requirements-train.txt` |
-| **Deployment — Backend API** | `deployment/backend/requirements.txt` | `pip install -r deployment/backend/requirements.txt` |
-| **Deployment — Frontend Web** | `deployment/frontend/package.json` | `cd deployment/frontend && npm install` |
+Buka notebook pemodelan di GitHub atau Jupyter. Seluruh output penelitian telah disimpan. Tidak perlu mengunduh gambar, memasang model, atau melakukan training untuk membaca hasil yang tersimpan.
 
-Detail lengkap prasyarat hardware/software, penyiapan bobot `.pt`, mode produksi, dan endpoint API dapat dibaca di **[`deployment/how_to_deploy.md`](deployment/how_to_deploy.md)**.
+Output notebook yang disimpan adalah hasil penelitian asli. Gunakan salinan notebook jika ingin menjalankan Run All tanpa mengganti output yang terlihat. Artefak training ulang berada di folder terpisah `results_reproduction/`, bukan `results/` atau `reports/figures/`.
 
----
+### 2. Menyiapkan dataset final
 
-## Panduan Menjalankan
+Gunakan paket terpisah `VeritasID-Dataset.zip` yang disediakan kelompok. Ekstrak ZIP di folder yang memuat notebook pemodelan, atau root repo:
 
-### 1. Pipeline Dataset
-```bash
-pip install -r requirements.txt
-# Opsional: buat berkas .env berisi OPENCODE_API_KEY jika ingin generate caption MC baru
-jupyter lab notebooks/01_data_collection.ipynb
+```text
+image-text-verification/
+├── data/
+│   ├── 04_images.jsonl
+│   ├── 05_mc_raw.jsonl
+│   ├── 07_pairs.jsonl
+│   └── images/
+├── notebooks/
+│   └── 02_modelling.ipynb
+├── DATASET_README.md
+└── SHA256SUMS
 ```
-* Notebook hanya memanggil LLM untuk artikel yang belum memiliki respons di `data/05_mc_raw.jsonl`. Karena berkas tersebut sudah ikut di repositori, menjalankan ulang notebook tidak membutuhkan kunci API dan menghasilkan dataset yang identik.
-* Daftar URL dibekukan di `data/01_urls.json`; ubah `RECOLLECT = True` hanya jika ingin mengumpulkan ulang korpus baru.
 
-### 2. Eksperimen Pemodelan & Reproduksi
-Siapkan environment training (`.venv-train`) dan daftarkan kernel Jupyter:
-```bash
+Notebook juga dapat diletakkan langsung di samping folder `data/`. Verifikasi dataset pada Linux dari folder hasil ekstraksi:
+
+```sh
+sha256sum -c SHA256SUMS
+```
+
+Tidak perlu menjalankan notebook pengumpulan data, memakai API key, atau mengunduh ledger, prediksi NPZ, dan checkpoint lama. Dataset final memiliki SHA-256 `f9a2f709c0e405e5c2cc9ec4af1c263e86ea8ed55ac4a8e2ee14705dc6416a62`.
+
+### 3. Menyiapkan environment pemodelan
+
+Contoh instalasi menggunakan uv dan Python 3.12:
+
+```sh
 uv venv --python 3.12 .venv-train
-uv pip install --python .venv-train/bin/python -r requirements-train.txt
-.venv-train/bin/python -m ipykernel install --user --name image-text-fusion
+uv pip install --python .venv-train/bin/python jupyterlab ipykernel torch torchvision transformers timm numpy pandas scikit-learn matplotlib pillow
+.venv-train/bin/python -m jupyter lab
 ```
 
-Unduh arsip gambar dataset (otomatis dipanggil pada Bab 3 `notebooks/02_modelling.ipynb` dari manifest `results/main/image_archive.json`), lalu bangun cache gambar sekali:
-```bash
-.venv-train/bin/python -m src.scripts.build_cache
-```
+Pastikan PyTorch dan torchvision sesuai dengan perangkat serta versi CUDA jika memakai GPU. Pilih kernel dari environment tersebut. `requirements-train.txt` mencatat snapshot environment penelitian (termasuk paket spesifik CUDA) sebagai referensi versi; instalasi snapshot belum diuji pada perangkat lain. Internet diperlukan untuk mengunduh model dan tokenizer pretrained pada run pertama.
 
-Notebook dijalankan langsung di Jupyter, bukan lewat skrip:
-```bash
-jupyter lab notebooks/02_modelling.ipynb
-```
-Pilih kernel `image-text-fusion` di pojok kanan atas. Notebook ini menyimpan output final, jadi buka untuk dibaca. Menjalankan ulang seluruh sel akan menimpa output, `results/main/winner.json`, dan sebagian gambar di `reports/figures/`.
+### 4. Menjalankan notebook pemodelan
 
-Tahap eksperimen dikendalikan lewat variabel lingkungan `RUN_BASELINE`, `RUN_FUSION`, `RUN_GRID`, `RUN_TUNING`, `RUN_OOF`, dan `RUN_FINAL`. Run yang sudah tercatat di `results/main/ledger.csv` otomatis dilewati kecuali `FORCE=1`.
+Buka `notebooks/02_modelling.ipynb` dan pilih Run All. Default menjalankan seluruh tahap training dari dataset: cache gambar, baseline, tuning unimodal, pilot, ablasi fusion, grid encoder, tuning, OOF, training tiga seed, dan evaluasi ensemble. Semua kode yang diperlukan sudah ada dalam notebook.
 
-#### Skrip Utilitas (`src/scripts/`)
-Semua skrip yang mengimpor `src.lib` dijalankan sebagai modul dari root repositori:
-```bash
-.venv-train/bin/python -m src.scripts.build_cache          # Cache gambar letterbox 256px
-.venv-train/bin/python -m src.scripts.make_image_archive   # Kemas arsip gambar menjadi 5 bagian tar
-.venv-train/bin/python -m src.scripts.tune_unimodal        # Tuning unimodal A1 (teks) & A2 (gambar)
-.venv-train/bin/python -m src.scripts.build_artifact       # Latih & paketkan artefak model final
-.venv-train/bin/python -m src.scripts.check_artifact       # Verifikasi metrik artefak fp32 & fp16
-.venv-train/bin/python src/scripts/make_figures.py         # Bangun ulang grafik eksperimen
-.venv-train/bin/python src/scripts/make_audit_figures.py   # Bangun ulang grafik audit
-.venv-train/bin/python src/scripts/make_dataset_diagram.py            # Bangun diagram alur dataset
-.venv-train/bin/python src/scripts/make_research_workflow_diagram.py  # Bangun diagram alur penelitian
-```
+- Hasil baru, termasuk cache, ledger, grafik, dan NPZ, disimpan ke `results_reproduction/`. Tidak membutuhkan hasil penelitian lama.
+- Run yang selesai dengan konfigurasi sama dan file prediksi tersedia akan dilewati ketika notebook dilanjutkan. Untuk training baru dari nol, pindahkan folder reproduksi sebelumnya terlebih dahulu. Simpan salinan notebook agar output historis terjaga.
+- Opsional: jalankan Jupyter dengan `SMOKE=1` untuk subset dan epoch kecil, output ke `results_reproduction_smoke/`. Hasil smoke bukan hasil penelitian. Gunakan `SAVE_WEIGHTS=1` sebelum training jika ingin menyimpan checkpoint model (memerlukan ruang disk tambahan).
+- GPU CUDA disarankan. Training penuh lama dan hasilnya dapat berbeda dari angka eksperimen asli. Alur training ulang belum diuji end-to-end.
 
-### 3. Deployment Aplikasi Web (VeritasID)
-Pastikan bobot model (`model_fp16.pt` atau `model.pt`) sudah ditempatkan di `deployment/model/`, lalu instal dependensi backend & frontend.
+Notebook pengumpulan data mendokumentasikan pipeline asli. Menjalankannya ulang dapat mengubah dataset serta membutuhkan jaringan atau API; tidak diperlukan apabila paket dataset final tersedia.
 
-**Quickstart Windows (PowerShell):**
-```powershell
-.\deployment\start.ps1
-```
-Untuk panduan lengkap instalasi, mode terpisah, build produksi single-server, inferensi CLI, dan daftar endpoint API, lihat **[`deployment/how_to_deploy.md`](deployment/how_to_deploy.md)**.
+### 5. Deployment
 
----
+Lihat [panduan deployment](deployment/how_to_deploy.md) untuk bobot model, backend, frontend, serta konfigurasi inferensi.
+
+## Catatan interpretasi
+
+- F2 (gated) memperoleh macro-F1 ablasi tertinggi; F3 dipilih dengan aturan tie-break praktis 0,02.
+- OOF dilakukan setelah pemilihan konfigurasi pada fold 0, bukan nested cross-validation.
+- Pairwise text-only yang tinggi menunjukkan potensi bias konstruksi MC; metrik tersebut bukan bukti tunggal penggunaan informasi visual.
+- Audit manusia menggunakan populasi historis 6.624 pasangan true, bukan populasi final 5.689. Hasil audit tidak boleh dianggap estimasi langsung kualitas label final; provenance masih perlu diperiksa.
 
 ## Lisensi dan Sumber Data
 
-Korpus diambil dari portal berita publik berbahasa Indonesia untuk keperluan penelitian akademik. Hak cipta teks dan gambar tetap milik penerbit asal dan tidak didistribusikan ulang di repositori ini; yang disimpan hanya metadata dan pasangan teks yang diperlukan untuk reproduksi eksperimen.
+Korpus diambil dari portal berita publik berbahasa Indonesia untuk keperluan penelitian akademik. Hak cipta teks dan gambar tetap pada pemilik asal. Repo menyimpan metadata dan takarir; berkas gambar tidak dilacak Git. Paket dataset terpisah ditujukan untuk evaluasi akademik sesuai izin yang berlaku, bukan distribusi publik tanpa izin.

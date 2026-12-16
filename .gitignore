@@ -54,9 +54,14 @@ results/*/runs*/
 results/*/*_smoke.csv
 results/*/*_smoke.json
 reports/docs/*_smoke.md
+reports/docs/unimodal_results.md
 reports/figures/*/*_smoke.png
 
 # Frontend
 node_modules/
 deployment/frontend/dist/
 deployment/frontend/tsconfig.tsbuildinfo
+
+# Hasil training ulang notebook
+results_reproduction/
+results_reproduction_smoke/
