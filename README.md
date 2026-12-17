@@ -70,7 +70,7 @@ Output notebook yang disimpan adalah hasil penelitian asli. Gunakan salinan note
 
 ### 2. Menyiapkan dataset final
 
-Gunakan paket terpisah `VeritasID-Dataset.zip` yang disediakan kelompok. Ekstrak ZIP di folder yang memuat notebook pemodelan, atau root repo:
+Unduh paket [VeritasID-Dataset.zip](https://drive.google.com/file/d/14BrQrOHd5sfsRAQ-FsRSIqBzZIE5joRs/view?usp=sharing) melalui Google Drive. Ekstrak ZIP di folder yang memuat notebook pemodelan, atau root repo:
 
 ```text
 image-text-verification/
