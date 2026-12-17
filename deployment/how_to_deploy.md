@@ -50,7 +50,7 @@ deployment/model/
 
 Karena file bobot `.pt` berukuran besar dan diabaikan oleh `.gitignore`, pastikan salah satu dari file berikut ada di `deployment/model/`:
 * `model.pt` (FP32), **atau**
-* `model_fp16.pt` (FP16 — lebih hemat memori; otomatis dipakai jika `model.pt` tidak ada).
+* `model_fp16.pt` (FP16, lebih hemat memori; otomatis dipakai jika `model.pt` tidak ada).
 
 ### Cara Mendapatkan Bobot Model
 1. **Dari penyimpanan tim / rilis:** salin `model_fp16.pt` (atau `model.pt`) ke folder `deployment/model/`.
@@ -104,7 +104,7 @@ cd ../..
 
 ## 5. Cara Menjalankan & Deploy
 
-### Opsi A — Cara Cepat di Windows (Mode Development, 1 Perintah)
+### Opsi A: Cara Cepat di Windows (Mode Development, 1 Perintah)
 Pastikan environment Python aktif (`.venv-deploy`), lalu jalankan dari root repositori:
 ```powershell
 .\deployment\start.ps1
@@ -115,23 +115,23 @@ Skrip ini otomatis:
 3. Menyalakan frontend Vite di `http://localhost:5173`
 4. Mematikan backend otomatis saat frontend dihentikan (`Ctrl+C`)
 
-### Opsi B — Menjalankan Terpisah (Windows / Linux / macOS)
+### Opsi B: Menjalankan Terpisah (Windows / Linux / macOS)
 Buka 2 terminal terpisah:
 
-**Terminal 1 — Backend (Port 8000):**
+**Terminal 1: Backend (Port 8000):**
 ```bash
 cd deployment/backend
 python -m uvicorn app:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-**Terminal 2 — Frontend (Port 5173):**
+**Terminal 2: Frontend (Port 5173):**
 ```bash
 cd deployment/frontend
 npm run dev
 ```
 Buka `http://localhost:5173` di browser.
 
-### Opsi C — Mode Produksi (Single Server via FastAPI)
+### Opsi C: Mode Produksi (Single Server via FastAPI)
 Backend FastAPI (`deployment/backend/app.py`) sudah mendukung penyajian file statis hasil build React secara otomatis dari `deployment/frontend/dist/`.
 
 1. **Build frontend terlebih dahulu:**

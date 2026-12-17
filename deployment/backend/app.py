@@ -34,7 +34,7 @@ from scraper import (  # noqa: E402
 )
 
 app = FastAPI(
-    title="VeritasID — News Image-Caption Verification API",
+    title="VeritasID: News Image-Caption Verification API",
     version="1.2.0",
 )
 

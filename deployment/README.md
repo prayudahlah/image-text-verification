@@ -1,4 +1,4 @@
-# VeritasID — Deployment Verifikasi Gambar & Caption Berita
+# VeritasID: Deployment Verifikasi Gambar & Caption Berita
 
 Aplikasi *full-stack* untuk men-*scrape* berita berbahasa Indonesia beserta tanggal terbitnya dan memeriksa keselarasan gambar utama dengan caption menggunakan artefak model di `deployment/model/` (**IndoBERT + CLIP ViT-B/16 Cross-Attention**).
 

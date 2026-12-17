@@ -2,9 +2,9 @@
 
 Sistem klasifikasi keselarasan gambar dan takarir berita berbahasa Indonesia berbasis pembelajaran multimodal. Diberi satu gambar dan satu caption, model mengklasifikasikannya ke dalam tiga kelas:
 
-* **`true`** — gambar dan caption asli dari artikel yang sama; keselarasan semantik merupakan asumsi konstruksi label.
-* **`out-of-context`** — gambar dan caption masing-masing asli, tetapi dipasangkan dari berita/konteks yang berbeda.
-* **`miscaptioned`** — gambar asli dengan entitas caption yang dimanipulasi; ketidaksesuaian visual merupakan tujuan konstruksi.
+* **`true`**: gambar dan caption asli dari artikel yang sama; keselarasan semantik merupakan asumsi konstruksi label.
+* **`out-of-context`**: gambar dan caption masing-masing asli, tetapi dipasangkan dari berita/konteks yang berbeda.
+* **`miscaptioned`**: gambar asli dengan entitas caption yang dimanipulasi; ketidaksesuaian visual merupakan tujuan konstruksi.
 
 ---
 
@@ -15,8 +15,8 @@ Evaluasi dilakukan pada set uji terpisah sebanyak **700 pasangan dari 278 artike
 | Model / Tahap | Deskripsi | Macro-F1 | Pairwise (True vs MC) |
 |---|---|---:|---:|
 | **B0** (Majority Baseline) | Prediksi kelas mayoritas | 0,1961 | - |
-| **A2** (CLIP, gambar saja — tuned) | Unimodal gambar, 3 seed di test 700 | 0,3581 | 0,0301 |
-| **A1** (IndoBERT, teks saja — tuned) | Unimodal teks, 3 seed di test 700 | 0,5232 | 0,8241 |
+| **A2** (CLIP, gambar saja, tuned) | Unimodal gambar, 3 seed di test 700 | 0,3581 | 0,0301 |
+| **A1** (IndoBERT, teks saja, tuned) | Unimodal teks, 3 seed di test 700 | 0,5232 | 0,8241 |
 | **OOF 5-Fold Multimodal** | IndoBERT + CLIP, cross-attention satu arah | 0,7086 ± 0,0127 | 0,8374 ± 0,0271 |
 | **Final 3-Seed Multimodal** | Rata-rata 3 seed (727–729) di test 700 | 0,7204 ± 0,0037 | - |
 | **Ensemble 3-Seed Multimodal** | Gabungan 3 seed di test 700 | **0,7376** | **0,8542** |
